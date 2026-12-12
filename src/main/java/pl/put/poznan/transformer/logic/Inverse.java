@@ -2,15 +2,30 @@ package pl.put.poznan.transformer.logic;
 
 import java.text.BreakIterator;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class Inverse {
 
     public String transform(String text) {
         List<String> characters = splitCharacters(text);
-        Collections.reverse(characters);
-        return String.join("", characters);
+        int size = characters.size();
+        StringBuilder result = new StringBuilder(text.length());
+        for (int i = 0; i < size; i++) {
+            result.append(applyCase(characters.get(size - 1 - i), characters.get(i)));
+        }
+        return result.toString();
+    }
+
+    private static String applyCase(String character, String pattern) {
+        int patternCodePoint = pattern.codePointAt(0);
+        if (Character.isUpperCase(patternCodePoint) || Character.isTitleCase(patternCodePoint)) {
+            return character.toUpperCase(Locale.ROOT);
+        }
+        if (Character.isLowerCase(patternCodePoint)) {
+            return character.toLowerCase(Locale.ROOT);
+        }
+        return character;
     }
 
     private static List<String> splitCharacters(String text) {
