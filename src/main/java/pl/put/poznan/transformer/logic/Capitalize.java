@@ -1,6 +1,11 @@
 package pl.put.poznan.transformer.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class Capitalize {
+
+    private static final Logger logger = LoggerFactory.getLogger(Capitalize.class);
 
     public String transform(String text) {
         StringBuilder result = new StringBuilder(text.length());
@@ -19,6 +24,7 @@ public class Capitalize {
             }
             i += Character.charCount(codePoint);
         }
+        logger.debug("capitalize: \"{}\" -> \"{}\"", text, result);
         return result.toString();
     }
 }
