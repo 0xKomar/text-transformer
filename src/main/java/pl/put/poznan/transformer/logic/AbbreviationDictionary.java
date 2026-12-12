@@ -1,11 +1,16 @@
 package pl.put.poznan.transformer.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
 public final class AbbreviationDictionary {
+
+    private static final Logger logger = LoggerFactory.getLogger(AbbreviationDictionary.class);
 
     private static final Map<String, String> ABBREVIATIONS = createAbbreviations();
 
@@ -30,6 +35,7 @@ public final class AbbreviationDictionary {
         abbreviations.put("to znaczy", "tzn.");
         abbreviations.put("profesor", "prof.");
         abbreviations.put("doktor", "dr");
+        logger.info("Załadowano słownik skrótów: {} pozycji", abbreviations.size());
         return Collections.unmodifiableMap(abbreviations);
     }
 }

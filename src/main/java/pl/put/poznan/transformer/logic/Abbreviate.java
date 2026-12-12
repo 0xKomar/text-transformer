@@ -1,5 +1,8 @@
 package pl.put.poznan.transformer.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -9,17 +12,24 @@ import java.util.regex.Pattern;
 
 public class Abbreviate {
 
+    private static final Logger logger = LoggerFactory.getLogger(Abbreviate.class);
+
     private static final Pattern PATTERN = buildPattern();
 
     public String transform(String text) {
         Matcher matcher = PATTERN.matcher(text);
         StringBuilder result = new StringBuilder(text.length());
+        int replaced = 0;
         while (matcher.find()) {
             String expression = matcher.group();
             String abbreviation = matchCase(AbbreviationDictionary.abbreviationOf(expression), expression);
+            logger.debug("Zamiana \"{}\" na \"{}\"", expression, abbreviation);
             matcher.appendReplacement(result, Matcher.quoteReplacement(abbreviation));
+            replaced++;
         }
         matcher.appendTail(result);
+        logger.info("abbreviate: zamieniono {} wyrażeń", replaced);
+        logger.debug("abbreviate: \"{}\" -> \"{}\"", text, result);
         return result.toString();
     }
 
