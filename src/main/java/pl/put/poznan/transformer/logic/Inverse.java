@@ -1,11 +1,16 @@
 package pl.put.poznan.transformer.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class Inverse {
+
+    private static final Logger logger = LoggerFactory.getLogger(Inverse.class);
 
     public String transform(String text) {
         List<String> characters = splitCharacters(text);
@@ -14,6 +19,7 @@ public class Inverse {
         for (int i = 0; i < size; i++) {
             result.append(applyCase(characters.get(size - 1 - i), characters.get(i)));
         }
+        logger.debug("inverse: \"{}\" -> \"{}\"", text, result);
         return result.toString();
     }
 
