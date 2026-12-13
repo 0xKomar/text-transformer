@@ -2,6 +2,7 @@ package pl.put.poznan.transformer.logic;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
@@ -9,6 +10,7 @@ import java.util.Objects;
 /**
  * Builds a decorator chain from transformation names.
  */
+@Component
 public class TextTransformerFactory {
 
     private static final Logger logger = LoggerFactory.getLogger(TextTransformerFactory.class);
