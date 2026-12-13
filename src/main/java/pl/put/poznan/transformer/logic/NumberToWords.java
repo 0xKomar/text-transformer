@@ -9,10 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Zamienia liczby na ich zapis słowny w języku polskim.
- *
- * <p>Obsługuje liczby całkowite od 0 do 1000 oraz liczby dziesiętne
- * z dokładnością do części setnych, np. {@code 3,5} → {@code "trzy i pięć dziesiątych"}.
+ * Zamiana liczb zapisanych cyframi na słowa (do 1000, ułamki do części setnych).
  */
 public class NumberToWords extends TextTransformerDecorator {
 
@@ -44,32 +41,33 @@ public class NumberToWords extends TextTransformerDecorator {
 
     private static final String[] HUNDREDTHS = {"setna", "setne", "setnych"};
 
-    /**
-     * Liczba zapisana cyframi, z opcjonalną częścią dziesiętną po kropce lub przecinku.
-     * Nie łapie cyfr sklejonych z literami (np. {@code A4}) ani fragmentów dat
-     * i list typu {@code 13.12.2026} czy {@code 1,2,3}.
-     */
     private static final Pattern NUMBER = Pattern.compile(
             "(?<![\\p{L}\\p{N}]|\\d[.,])\\d+(?:[.,]\\d+)?(?![\\p{L}\\p{N}]|[.,]\\d)");
 
     /** Highest integer supported by {@link #convert(int)}. */
     public static final int MAX = 1000;
 
+    /**
+     * Tworzy transformację działającą bezpośrednio na tekście wejściowym.
+     */
     public NumberToWords() {
         this(new BaseTextTransformer());
     }
 
+    /**
+     * Tworzy transformację wykonywaną po podanej.
+     *
+     * @param decoratedTransformer poprzednia transformacja w łańcuchu
+     */
     public NumberToWords(TextTransformerOperation decoratedTransformer) {
         super(decoratedTransformer);
     }
 
     /**
-     * Zastępuje w tekście liczby zapisane cyframi ich zapisem słownym.
-     * Liczby większe niż 1000 zostają bez zmian.
+     * Zamienia liczby w tekście na słowa. Liczby większe od 1000 zostają bez zmian.
      *
      * @param text tekst wejściowy
-     * @return tekst z liczbami zapisanymi słownie, np. {@code "Wpłać 100 złotych"} →
-     *         {@code "Wpłać sto złotych"}
+     * @return tekst z liczbami zapisanymi słownie
      */
     @Override
     public String transform(String text) {
@@ -96,10 +94,10 @@ public class NumberToWords extends TextTransformerDecorator {
     }
 
     /**
-     * Zwraca zapis słowny liczby.
+     * Zwraca liczbę całkowitą zapisaną słownie.
      *
-     * @param number liczba z zakresu od 0 do 1000
-     * @return liczba zapisana słownie, np. {@code 215} → {@code "dwieście piętnaście"}
+     * @param number liczba od 0 do 1000
+     * @return zapis słowny liczby
      * @throws IllegalArgumentException gdy liczba jest spoza zakresu
      */
     public String convert(int number) {
@@ -136,12 +134,10 @@ public class NumberToWords extends TextTransformerDecorator {
     }
 
     /**
-     * Zwraca zapis słowny liczby dziesiętnej. Liczby z więcej niż dwoma
-     * miejscami po przecinku są zaokrąglane do części setnych.
+     * Zwraca liczbę dziesiętną zapisaną słownie, zaokrągloną do części setnych.
      *
-     * @param number liczba z zakresu od 0 do 1000
-     * @return liczba zapisana słownie, np. {@code 12.25} →
-     *         {@code "dwanaście i dwadzieścia pięć setnych"}
+     * @param number liczba od 0 do 1000
+     * @return zapis słowny liczby
      * @throws IllegalArgumentException gdy liczba jest spoza zakresu
      */
     public String convert(BigDecimal number) {
