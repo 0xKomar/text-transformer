@@ -5,13 +5,23 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Locale;
 
-public class UpperCase {
+public class UpperCase extends TextTransformerDecorator {
 
     private static final Logger logger = LoggerFactory.getLogger(UpperCase.class);
 
+    public UpperCase() {
+        this(new BaseTextTransformer());
+    }
+
+    public UpperCase(TextTransformerOperation decoratedTransformer) {
+        super(decoratedTransformer);
+    }
+
+    @Override
     public String transform(String text) {
-        String result = text.toUpperCase(Locale.ROOT);
-        logger.debug("upper: \"{}\" -> \"{}\"", text, result);
+        String input = decoratedTransformer.transform(text);
+        String result = input.toUpperCase(Locale.ROOT);
+        logger.debug("upper: \"{}\" -> \"{}\"", input, result);
         return result;
     }
 }

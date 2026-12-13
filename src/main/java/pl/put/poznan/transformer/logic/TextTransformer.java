@@ -1,37 +1,25 @@
 package pl.put.poznan.transformer.logic;
 
-/**
- * Applies the requested text transformations in the logic layer.
- *
- * <p>The available operations are supplied when an instance is created. The
- * current implementation provides the original example behavior and converts
- * the input to uppercase; operation selection is not yet applied.
- */
-public class TextTransformer {
+import java.util.Arrays;
 
-    /** Names of the transformations requested for this instance. */
-    private final String[] transforms;
+/**
+ * Backward-compatible facade that applies the requested transformation chain.
+ */
+public class TextTransformer implements TextTransformerOperation {
+
+    private final TextTransformerOperation chain;
 
     /**
-     * Creates a transformer configured with the requested operations.
+     * Creates a transformer configured with operation names in execution order.
      *
-     * @param transforms names of transformations, in requested order
+     * @param transforms names of transformations
      */
-    public TextTransformer(String[] transforms){
-        this.transforms = transforms;
+    public TextTransformer(String[] transforms) {
+        this.chain = new TextTransformerFactory().create(Arrays.asList(transforms));
     }
 
-    /**
-     * Transforms the supplied text.
-     *
-     * <p>Currently returns the text converted to uppercase, regardless of the
-     * configured operation names.
-     *
-     * @param text input text
-     * @return transformed text
-     */
-    public String transform(String text){
-        // of course, normally it would do something based on the transforms
-        return text.toUpperCase();
+    @Override
+    public String transform(String text) {
+        return chain.transform(text);
     }
 }
