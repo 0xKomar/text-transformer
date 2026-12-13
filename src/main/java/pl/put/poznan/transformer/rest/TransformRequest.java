@@ -1,5 +1,7 @@
 package pl.put.poznan.transformer.rest;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+
 import java.util.List;
 
 /**
@@ -7,7 +9,10 @@ import java.util.List;
  */
 public class TransformRequest {
 
+    @JsonDeserialize(using = StrictStringDeserializer.class)
     private String text;
+
+    @JsonDeserialize(using = StrictStringListDeserializer.class)
     private List<String> transforms;
 
     public TransformRequest() {
