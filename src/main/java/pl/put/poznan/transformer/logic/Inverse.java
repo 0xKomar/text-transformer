@@ -8,18 +8,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class Inverse {
+public class Inverse extends TextTransformerDecorator {
 
     private static final Logger logger = LoggerFactory.getLogger(Inverse.class);
 
+    public Inverse() {
+        this(new BaseTextTransformer());
+    }
+
+    public Inverse(TextTransformerOperation decoratedTransformer) {
+        super(decoratedTransformer);
+    }
+
+    @Override
     public String transform(String text) {
-        List<String> characters = splitCharacters(text);
+        String input = decoratedTransformer.transform(text);
+        List<String> characters = splitCharacters(input);
         int size = characters.size();
-        StringBuilder result = new StringBuilder(text.length());
+        StringBuilder result = new StringBuilder(input.length());
         for (int i = 0; i < size; i++) {
             result.append(applyCase(characters.get(size - 1 - i), characters.get(i)));
         }
-        logger.debug("inverse: \"{}\" -> \"{}\"", text, result);
+        logger.debug("inverse: \"{}\" -> \"{}\"", input, result);
         return result.toString();
     }
 

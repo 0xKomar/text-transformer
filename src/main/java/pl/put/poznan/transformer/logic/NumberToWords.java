@@ -1,9 +1,18 @@
 package pl.put.poznan.transformer.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * Zamienia liczby całkowite z zakresu od 0 do 1000 na ich zapis słowny w języku polskim.
  */
-public class NumberToWords {
+public class NumberToWords extends TextTransformerDecorator {
+
+    private static final Logger logger = LoggerFactory.getLogger(NumberToWords.class);
+    private static final Pattern INTEGER_PATTERN = Pattern.compile("\\b\\d+\\b");
 
     private static final String[] UNITS = {
             "zero", "jeden", "dwa", "trzy", "cztery",
@@ -29,6 +38,34 @@ public class NumberToWords {
 
     /** Highest integer supported by {@link #convert(int)}. */
     public static final int MAX = 1000;
+
+    public NumberToWords() {
+        this(new BaseTextTransformer());
+    }
+
+    public NumberToWords(TextTransformerOperation decoratedTransformer) {
+        super(decoratedTransformer);
+    }
+
+    /**
+     * Replaces integer numbers in the supported range with Polish words.
+     *
+     * @param text input text
+     * @return text with supported integers written as words
+     */
+    @Override
+    public String transform(String text) {
+        String input = decoratedTransformer.transform(text);
+        Matcher matcher = INTEGER_PATTERN.matcher(input);
+        StringBuffer result = new StringBuffer(input.length());
+        while (matcher.find()) {
+            String words = convert(Integer.parseInt(matcher.group()));
+            matcher.appendReplacement(result, Matcher.quoteReplacement(words));
+        }
+        matcher.appendTail(result);
+        logger.debug("numbersToWords: \"{}\" -> \"{}\"", input, result);
+        return result.toString();
+    }
 
     /**
      * Zwraca zapis słowny liczby.

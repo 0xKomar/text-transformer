@@ -10,15 +10,25 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class Abbreviate {
+public class Abbreviate extends TextTransformerDecorator {
 
     private static final Logger logger = LoggerFactory.getLogger(Abbreviate.class);
 
     private static final Pattern PATTERN = buildPattern();
 
+    public Abbreviate() {
+        this(new BaseTextTransformer());
+    }
+
+    public Abbreviate(TextTransformerOperation decoratedTransformer) {
+        super(decoratedTransformer);
+    }
+
+    @Override
     public String transform(String text) {
-        Matcher matcher = PATTERN.matcher(text);
-        StringBuilder result = new StringBuilder(text.length());
+        String input = decoratedTransformer.transform(text);
+        Matcher matcher = PATTERN.matcher(input);
+        StringBuilder result = new StringBuilder(input.length());
         int replaced = 0;
         while (matcher.find()) {
             String expression = matcher.group();
@@ -29,7 +39,7 @@ public class Abbreviate {
         }
         matcher.appendTail(result);
         logger.info("abbreviate: zamieniono {} wyrażeń", replaced);
-        logger.debug("abbreviate: \"{}\" -> \"{}\"", text, result);
+        logger.debug("abbreviate: \"{}\" -> \"{}\"", input, result);
         return result.toString();
     }
 
