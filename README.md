@@ -174,6 +174,8 @@ Endpoint `POST /transform` przyjmuje żądania JSON w kodowaniu UTF-8.
 
 ## Architektura
 
+Diagram klas UML: [docs/class-diagram.md](docs/class-diagram.md).
+
 Interfejs graficzny korzysta z tego samego REST API co aplikacje zewnętrzne. Kontroler sprawdza żądanie i przekazuje tekst oraz listę operacji do modułu transformacji. Serwer będzie napisany w Javie z użyciem Spring Boot i budowany za pomocą Mavena.
 
 Moduł transformacji wykorzystuje wzorzec Dekorator. Dla każdego żądania składa łańcuch z wybranych operacji w podanej kolejności. Każdy dekorator wykonuje swoją operację na wyniku poprzedniego kroku.
