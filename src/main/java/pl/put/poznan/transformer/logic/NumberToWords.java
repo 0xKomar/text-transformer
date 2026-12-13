@@ -27,6 +27,7 @@ public class NumberToWords {
 
     private static final String THOUSAND = "tysiąc";
 
+    /** Highest integer supported by {@link #convert(int)}. */
     public static final int MAX = 1000;
 
     /**
