@@ -96,10 +96,13 @@ Operacja odwraca kolejność znaków, w tym spacji, cyfr i interpunkcji. Wielko�
 
 ### BR4. Zamiana liczb na słowa (`numbersToWords`)
 
-Operacja zastępuje liczby zapisane cyframi ich słownymi odpowiednikami w języku polskim. Zakres do potwierdzenia obejmuje liczby całkowite do 1000 i liczby dziesiętne z dokładnością do setnych.
+Operacja zastępuje liczby zapisane cyframi ich słownymi odpowiednikami w języku polskim. Obsługuje liczby całkowite od 0 do 1000 oraz liczby dziesiętne z kropką lub przecinkiem, zaokrąglane do części setnych. Liczby większe od 1000 zostają bez zmian. Zakres jest do potwierdzenia z Product Ownerem.
 
 - `Wpłać 100 złotych` → `Wpłać sto złotych`
 - `Wpłać 100 złotych` po wykonaniu `numbersToWords`, a następnie `lower` → `wpłać sto złotych`
+- `3,5 kg` → `trzy i pięć dziesiątych kg`
+- `0.02` → `zero i dwie setne`
+- `2000 zł` → `2000 zł`
 
 ### BR5. Skracanie wyrażeń (`abbreviate`)
 
@@ -111,6 +114,8 @@ Operacja rozpoznaje wyrażenia ze słownika niezależnie od wielkości liter i z
 
 Kryteria akceptacji podają dla `i tym podobne` skrót `itd.`. Zespół przyjmuje poprawną formę `itp.`, ponieważ `itd.` oznacza `i tak dalej`. Pełna lista skrótów jest do uzgodnienia z Product Ownerem.
 
+Słownik skrótów zawiera: `na przykład` → `np.`, `między innymi` → `m.in.`, `i tym podobne` → `itp.`, `i tak dalej` → `itd.`, `to znaczy` → `tzn.`, `profesor` → `prof.`, `doktor` → `dr`. Jeśli wyrażenie zaczyna się wielką literą, skrót też (`Na przykład` → `Np.`).
+
 ### BR6. Rozwijanie skrótów (`expandAbbreviations`)
 
 Operacja zastępuje rozpoznane skróty pełnymi wyrażeniami. Pierwsza litera rozwinięcia ma taką samą wielkość jak pierwsza litera skrótu.
@@ -120,6 +125,8 @@ Operacja zastępuje rozpoznane skróty pełnymi wyrażeniami. Pierwsza litera ro
 - `np.` → `na przykład`
 - `itp.` → `i tym podobne`
 - `Np. chleb i bułki` → `Na przykład chleb i bułki`
+
+Słownik rozwinięć zawiera `prof.`, `dr`, `np.` i `itp.`. Skrótów `m.in.`, `itd.` i `tzn.` operacja na razie nie rozwija, choć `abbreviate` je tworzy. Rozszerzenie słownika jest do uzgodnienia z Product Ownerem.
 
 ### BR7. Przygotowanie tekstu do LaTeX-a (`escapeLatex`)
 
@@ -172,11 +179,33 @@ Endpoint `POST /transform` przyjmuje żądania JSON w kodowaniu UTF-8.
 
 Żeby wykonać pojedynczą operację, klient przekazuje listę z jedną nazwą, np. `["capitalize"]`.
 
+### Dostępne operacje
+
+| Nazwa | Reguła |
+| --- | --- |
+| `upper`, `lower`, `capitalize` | [BR2](#br2-zmiana-wielkości-liter) |
+| `inverse` | [BR3](#br3-odwracanie-tekstu-inverse) |
+| `numbersToWords` | [BR4](#br4-zamiana-liczb-na-słowa-numberstowords) |
+| `abbreviate` | [BR5](#br5-skracanie-wyrażeń-abbreviate) |
+| `expandAbbreviations` | [BR6](#br6-rozwijanie-skrótów-expandabbreviations) |
+
+Operacje `escapeLatex` i `removeAdjacentDuplicates` (BR7, BR8) są w rejestrze produktu i nie są jeszcze zaimplementowane.
+
+### Odpowiedź `400 Bad Request`
+
+Serwer zwraca `400` z opisem błędu, gdy JSON jest nieprawidłowy, pole ma zły typ, pole `text` jest puste, lista `transforms` jest pusta albo zawiera nieznaną nazwę operacji.
+
+```json
+{
+  "error": "Pole 'text' nie może być puste."
+}
+```
+
 ## Architektura
 
 Diagram klas UML: [docs/class-diagram.md](docs/class-diagram.md).
 
-Interfejs graficzny korzysta z tego samego REST API co aplikacje zewnętrzne. Kontroler sprawdza żądanie i przekazuje tekst oraz listę operacji do modułu transformacji. Serwer będzie napisany w Javie z użyciem Spring Boot i budowany za pomocą Mavena.
+Interfejs graficzny korzysta z tego samego REST API co aplikacje zewnętrzne. Kontroler sprawdza żądanie i przekazuje tekst oraz listę operacji do modułu transformacji. Serwer jest napisany w Javie z użyciem Spring Boot i budowany za pomocą Mavena.
 
 Moduł transformacji wykorzystuje wzorzec Dekorator. Dla każdego żądania składa łańcuch z wybranych operacji w podanej kolejności. Każdy dekorator wykonuje swoją operację na wyniku poprzedniego kroku.
 
@@ -191,7 +220,7 @@ mvn package
 java -jar target/text-transformer-0.1.0.jar
 ```
 
-Aplikacja nasłuchuje na porcie `8080`. GitHub Actions buduje projekt po każdym pushu i w każdym pull requeście, a gotowy plik `.jar` zapisuje jako artefakt builda.
+Aplikacja nasłuchuje na porcie `8080`. Interfejs graficzny jest pod adresem `http://localhost:8080/`, a REST API pod `http://localhost:8080/transform`. GitHub Actions buduje projekt po każdym pushu i w każdym pull requeście, a gotowy plik `.jar` zapisuje jako artefakt builda.
 
 ## Zespół
 
@@ -234,7 +263,7 @@ Rolę Product Ownera pełni prowadzący zajęcia laboratoryjne.
 
 Elementy #1–#6 dają razem 4 BV. Pełne punkty za wartość biznesową wymagają ukończenia wszystkich sześciu.
 
-Poza sprintem w rejestrze produktu zostają [#7 LaTeX](https://github.com/0xKomar/text-transformer/issues/7), [#8 usuwanie powtórzeń](https://github.com/0xKomar/text-transformer/issues/8) i [#9 GUI](https://github.com/0xKomar/text-transformer/issues/9).
+Poza sprintem w rejestrze produktu zostają [#7 LaTeX](https://github.com/0xKomar/text-transformer/issues/7) i [#8 usuwanie powtórzeń](https://github.com/0xKomar/text-transformer/issues/8). Podstawowe GUI ([#9](https://github.com/0xKomar/text-transformer/issues/9)) zespół zrobił ponad zakres sprintu: wpisanie tekstu, wybór i kolejność operacji oraz wynik. GUI nie ma jeszcze operacji `expandAbbreviations`.
 
 ### Podział pracy
 

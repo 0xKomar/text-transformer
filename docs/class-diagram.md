@@ -1,8 +1,9 @@
 # Diagram klas UML
 
-Diagram przedstawia moduł transformacji. `TextTransformer` pozostaje fasadą
-zgodności używaną przez kontroler REST; dekoratory implementują
-`TextTransformerOperation`, a fabryka buduje ich łańcuch.
+Diagram przedstawia warstwę REST i moduł transformacji. Kontroler przyjmuje
+`TransformRequest`, a `TextTransformerFactory` buduje z nazw operacji łańcuch
+dekoratorów implementujących `TextTransformerOperation`. Błędy żądania
+`RestExceptionHandler` zamienia na odpowiedź `400 Bad Request` z `ErrorResponse`.
 
 ```mermaid
 classDiagram
@@ -11,10 +12,32 @@ classDiagram
     }
 
     class TextTransformerController {
-        -Logger logger
-        +get(String text, String[] transforms) String
-        +post(String text, String[] transforms) String
+        -TextTransformerFactory transformerFactory
+        +transform(TransformRequest request) TransformResponse
     }
+
+    class TransformRequest {
+        -String text
+        -List~String~ transforms
+    }
+
+    class TransformResponse {
+        -String result
+    }
+
+    class ErrorResponse {
+        -String error
+    }
+
+    class RestExceptionHandler {
+        +handleInvalidRequest(InvalidTransformRequestException) ResponseEntity
+        +handleUnknownTransform(UnknownTransformException) ResponseEntity
+        +handleUnreadableMessage(HttpMessageNotReadableException) ResponseEntity
+    }
+
+    class InvalidTransformRequestException
+    class StrictStringDeserializer
+    class StrictStringListDeserializer
 
     class TextTransformerOperation {
         <<interface>>
@@ -39,18 +62,40 @@ classDiagram
         +create(List~String~ transforms) TextTransformerOperation
     }
 
+    class UnknownTransformException
+
     class UpperCase
     class LowerCase
     class Capitalize
     class Inverse
     class Abbreviate
-
-    class UnknownTransformException
+    class ExpandAbbreviations
 
     class NumberToWords {
         +MAX int
         +convert(int number) String
+        +convert(BigDecimal number) String
     }
+
+    class AbbreviationDictionary {
+        <<utility>>
+        +abbreviations() Map~String,String~
+        +abbreviationOf(String expression) String
+    }
+
+    class AbbreviationExpansionDictionary {
+        <<utility>>
+        +expansions() Map~String,String~
+    }
+
+    TextTransformerApplication ..> TextTransformerController : Spring Boot component scan
+    TextTransformerController --> TextTransformerFactory : uses
+    TextTransformerController ..> TransformRequest : reads
+    TextTransformerController ..> TransformResponse : returns
+    TextTransformerController ..> InvalidTransformRequestException : throws
+    TransformRequest ..> StrictStringDeserializer : text
+    TransformRequest ..> StrictStringListDeserializer : transforms
+    RestExceptionHandler ..> ErrorResponse : returns
 
     TextTransformerOperation <|.. TextTransformer
     TextTransformerOperation <|.. BaseTextTransformer
@@ -61,13 +106,17 @@ classDiagram
     TextTransformerDecorator <|-- Inverse
     TextTransformerDecorator <|-- NumberToWords
     TextTransformerDecorator <|-- Abbreviate
+    TextTransformerDecorator <|-- ExpandAbbreviations
     TextTransformerDecorator o--> TextTransformerOperation : decorates
     TextTransformerFactory ..> TextTransformerDecorator : creates
     TextTransformerFactory ..> UnknownTransformException : throws
     TextTransformer ..> TextTransformerFactory : delegates to
-    TextTransformerController ..> TextTransformer : creates and uses
-    TextTransformerApplication ..> TextTransformerController : Spring Boot component scan
+    Abbreviate ..> AbbreviationDictionary : uses
+    ExpandAbbreviations ..> AbbreviationExpansionDictionary : uses
 ```
 
-`NumberToWords` udostępnia zarówno `convert(int)`, jak i transformację tekstu
-wykorzystywaną w łańcuchu dekoratorów.
+`TextTransformer` to fasada zgodności z ramą projektu. Kontroler REST z niej nie
+korzysta i używa bezpośrednio `TextTransformerFactory`.
+
+`NumberToWords` udostępnia metody `convert(int)` i `convert(BigDecimal)` oraz
+transformację tekstu wykorzystywaną w łańcuchu dekoratorów.
