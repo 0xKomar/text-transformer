@@ -25,6 +25,15 @@ public class TextTransformerController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public TransformResponse transform(@RequestBody TransformRequest request) {
         logger.info("Received text transformation request");
+        if (request == null) {
+            throw new InvalidTransformRequestException("Treść żądania jest wymagana.");
+        }
+        if (request.getText() == null || request.getText().trim().isEmpty()) {
+            throw new InvalidTransformRequestException("Pole 'text' nie może być puste.");
+        }
+        if (request.getTransforms() == null || request.getTransforms().isEmpty()) {
+            throw new InvalidTransformRequestException("Pole 'transforms' musi zawierać co najmniej jedną operację.");
+        }
         logger.debug("Transforming text '{}' with operations {}", request.getText(), request.getTransforms());
 
         TextTransformerOperation transformer = transformerFactory.create(request.getTransforms());

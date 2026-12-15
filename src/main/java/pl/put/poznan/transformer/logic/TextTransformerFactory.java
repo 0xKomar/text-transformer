@@ -46,6 +46,9 @@ public class TextTransformerFactory {
                 case "abbreviate":
                     chain = new Abbreviate(chain);
                     break;
+                case "expandAbbreviations":
+                    chain = new ExpandAbbreviations(chain);
+                    break;
                 default:
                     throw new UnknownTransformException(transform);
             }
